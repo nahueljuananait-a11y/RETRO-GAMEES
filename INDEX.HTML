@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RETRO STATION</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 15% 50%, #102b50, transparent 45%),
+      radial-gradient(ellipse at 85% 50%, #421020, transparent 45%),
+      #070912;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    font-size: 52px;
+    letter-spacing: 5px;
+    margin-top: 65px;
+    text-shadow:
+      0 0 10px #008cff,
+      0 0 25px #008cff;
+}
+
+h2 {
+    color: #aab4ca;
+    font-size: 17px;
+    letter-spacing: 4px;
+    font-weight: normal;
+}
+
+.menu, .biblioteca {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 35px;
+    margin: 90px 20px;
+}
+
+.card, .opcion {
+    width: 240px;
+    padding: 55px 20px;
+    background: linear-gradient(145deg, #141c30, #090d19);
+    border: 2px solid #087dff;
+    border-radius: 16px;
+    font-size: 25px;
+    font-weight: bold;
+    box-shadow: 0 0 18px #0066aa55;
+    transition: 0.25s;
+}
+
+.card:nth-child(2),
+.opcion:nth-child(2) {
+    border-color: #ff1744;
+}
+
+.card:nth-child(3),
+.opcion:nth-child(3) {
+    border-color: #087dff;
+}
+
+.seleccionada {
+    transform: scale(1.10);
+    background: #17243c;
+    outline: 3px solid white;
+    box-shadow: 0 0 30px #008cff;
+}
+
+#pantalla {
+    display: none;
+}
+
+#pantalla h1 {
+    margin-top: 65px;
+}
+
+footer {
+    color: #758096;
+    letter-spacing: 3px;
+    margin-top: 80px;
+}
+
+.instruccion {
+    color: #aab4ca;
+    letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>RETRO STATION</h1>
+<h2>YOUR ENTERTAINMENT CENTER</h2>
+
+<!-- MENU PRINCIPAL -->
+
+<div class="menu" id="menu">
+
+    <div class="card">
+        🎮 JUEGOS
+    </div>
+
+    <div class="card">
+        🎬 PELÍCULAS
+    </div>
+
+    <div class="card">
+        🎵 MÚSICA
+    </div>
+
+</div>
+
+<!-- PANTALLA DE BIBLIOTECA -->
+
+<div id="pantalla">
+
+    <h1 id="tituloPantalla">JUEGOS</h1>
+    <h2 id="subtitulo">TU BIBLIOTECA</h2>
+
+    <div class="biblioteca" id="biblioteca"></div>
+
+    <p class="instruccion">
+        ENTER PARA SELECCIONAR • ESC PARA VOLVER
+    </p>
+
+</div>
+
+<footer>
+    RETRO STATION • SYSTEM 2026
+</footer>
+
+<script>
+
+// TARJETAS DEL MENU PRINCIPAL
+const tarjetas = document.querySelectorAll('.menu .card');
+
+// ELEMENTOS DE LA PANTALLA
+const menu = document.getElementById('menu');
+const pantalla = document.getElementById('pantalla');
+const tituloPantalla = document.getElementById('tituloPantalla');
+const biblioteca = document.getElementById('biblioteca');
+
+// CONTENIDOS DE CADA SECCION
+const contenidos = {
+    "🎮 JUEGOS": [
+        "🎮 JUEGO 1",
+        "🕹️ JUEGO 2",
+        "👾 JUEGO 3"
+    ],
+
+    "🎬 PELÍCULAS": [
+        "🎬 PELÍCULA 1",
+        "🍿 PELÍCULA 2",
+        "🎞️ PELÍCULA 3"
+    ],
+
+    "🎵 MÚSICA": [
+        "🎵 MÚSICA 1",
+        "🎧 MÚSICA 2",
+        "💿 MÚSICA 3"
+    ]
+};
+
+// POSICIONES
+let seleccion = 0;
+let seleccionInterna = 0;
+let dentroDeBiblioteca = false;
+
+// ACTUALIZAR RESALTADO
+function actualizarSeleccion() {
+
+    const elementos = dentroDeBiblioteca
+        ? biblioteca.querySelectorAll('.opcion')
+        : tarjetas;
+
+    elementos.forEach((elemento, indice) => {
+
+        elemento.classList.toggle(
+            'seleccionada',
+            indice === (dentroDeBiblioteca
+                ? seleccionInterna
+                : seleccion)
+        );
+
+    });
+}
+
+// ABRIR UNA SECCION
+function abrirPantalla() {
+
+    const elegida = tarjetas[seleccion].textContent.trim();
+
+    tituloPantalla.textContent = elegida;
+
+    biblioteca.innerHTML = "";
+
+    contenidos[elegida].forEach((nombre) => {
+
+        const opcion = document.createElement('div');
+
+        opcion.className = 'opcion';
+        opcion.textContent = nombre;
+
+        biblioteca.appendChild(opcion);
+
+    });
+
+    menu.style.display = 'none';
+    pantalla.style.display = 'block';
+
+    seleccionInterna = 0;
+    dentroDeBiblioteca = true;
+
+    actualizarSeleccion();
+}
+
+// VOLVER AL MENU
+function volverMenu() {
+
+    pantalla.style.display = 'none';
+    menu.style.display = 'flex';
+
+    dentroDeBiblioteca = false;
+
+    actualizarSeleccion();
+}
+
+// TECLADO
+document.addEventListener('keydown', function(event) {
+
+    // EVITAR QUE LA PAGINA SE DESPLACE
+    if ([
+        'ArrowRight',
+        'ArrowLeft',
+        'Enter',
+        'Escape'
+    ].includes(event.key)) {
+        event.preventDefault();
+    }
+
+    // SI ESTAMOS DENTRO DE UNA BIBLIOTECA
+    if (dentroDeBiblioteca) {
+
+        const opciones = biblioteca.querySelectorAll('.opcion');
+
+        if (event.key === 'ArrowRight') {
+            seleccionInterna =
+                (seleccionInterna + 1) % opciones.length;
+        }
+
+        if (event.key === 'ArrowLeft') {
+            seleccionInterna =
+                (seleccionInterna - 1 + opciones.length)
+                % opciones.length;
+        }
+
+        if (event.key === 'Enter') {
+            alert(
+                'Seleccionaste: ' +
+                opciones[seleccionInterna].textContent
+            );
+        }
+
+        if (event.key === 'Escape') {
+            volverMenu();
+            return;
+        }
+
+        actualizarSeleccion();
+        return;
+    }
+
+    // SI ESTAMOS EN EL MENU PRINCIPAL
+    if (event.key === 'ArrowRight') {
+        seleccion = (seleccion + 1) % tarjetas.length;
+    }
+
+    if (event.key === 'ArrowLeft') {
+        seleccion =
+            (seleccion - 1 + tarjetas.length)
+            % tarjetas.length;
+    }
+
+    if (event.key === 'Enter') {
+        abrirPantalla();
+        return;
+    }
+
+    actualizarSeleccion();
+
+});
+
+// INICIAR MENU
+actualizarSeleccion();
+
+</script>
+
+</body>
+</html>
